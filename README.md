@@ -5,6 +5,20 @@ Home Assistant instance over your local network — no backend, no cloud relay.
 
 Designed for three screens at once: a phone, a desktop browser, and a wall-mounted 10" 1024x600 touch panel.
 
+![The Home view on a 1024x600 wall panel, with weather, calendar, scenes, a robot vacuum and a thermostat](docs/images/home.png)
+
+| A room, in the dark theme | Brightness and colour for a light |
+|---|---|
+| ![The Living Room view in the dark theme, with lights, a thermostat, blinds and a speaker](docs/images/room-dark.png) | ![A sheet with sliders for a lamp's brightness, colour temperature and colour](docs/images/light-settings.png) |
+
+<p align="center">
+  <img src="docs/images/phone-home.png" width="260" alt="The Home view on a phone">
+  &nbsp;&nbsp;
+  <img src="docs/images/phone-room-dark.png" width="260" alt="The Living Room view on a phone, in the dark theme">
+</p>
+
+<p align="center"><em>Shown with an invented demo home.</em></p>
+
 ## Prerequisites
 
 - Node.js 20.19+ or 22.12+
