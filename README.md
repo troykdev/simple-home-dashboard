@@ -82,6 +82,12 @@ device — useful when the wall panel and the phone want different things. Auto 
 using Home Assistant's `sun.sun`, since a kiosk browser has no OS setting to follow; set `THEME_AUTO` to
 `'device'` in `dashboard.config.ts` to follow the device's own setting instead.
 
+**Snow.** The Display sheet also turns falling snow on or off. It's off to begin with, remembered per device, never
+gets in the way of a tap, and stays hidden on devices set to reduce motion.
+
+**New Year countdown.** Beside the clock: days, hours and minutes, switching to seconds for the last 24 hours, then
+"Happy New Year!" for the whole of January 1st.
+
 ## Running it on a wall panel
 
 The layout switches to a denser "panel" profile on short, wide screens (`min-width: 768px` and

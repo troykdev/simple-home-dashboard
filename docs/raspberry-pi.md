@@ -56,16 +56,15 @@ sudo nginx -t && sudo systemctl reload nginx
 
 ## Deploy
 
-The Pi doesn't need Node. Build on your own computer, copy the files to a staging folder, then sync them:
+The Pi doesn't need Node. Build on your own computer and send the result over SSH:
 
-```bash
-npm run build
-ssh <user>@<pi> 'rm -rf ~/dashboard-stage && mkdir ~/dashboard-stage'
-scp -r dist/. <user>@<pi>:~/dashboard-stage/
-ssh <user>@<pi> 'rsync -a --delete ~/dashboard-stage/ /var/www/dashboard/'
-```
+1. Copy `.env.deploy.example` to `.env.deploy.local` and set `DEPLOY_HOST` and `DEPLOY_PATH`.
+2. Run `npm run deploy`.
 
-Clear the staging folder each time. Otherwise old hashed assets are copied along and pile up.
+It builds, copies the files to a temporary folder on the Pi, then replaces the contents of `DEPLOY_PATH`. Your computer
+needs `ssh` and `scp`, which Windows, macOS and most Linux systems include.
+
+To make a running kiosk pick up the new build straight away, set `DEPLOY_AFTER` to a command that restarts it.
 
 ## Start the kiosk at login
 

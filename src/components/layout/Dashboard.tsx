@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react'
 import { rooms } from '../../dashboard.config'
 import { ActivityProvider } from '../../ha/ActivityProvider'
 import { CalendarProvider } from '../../ha/CalendarProvider'
+import { useSnow } from '../../hooks/useSnow'
 import { AlertBanners } from '../alerts/AlertBanners'
+import { Snow } from '../common/Snow'
 import { CalendarView } from '../views/CalendarView'
 import { HomeView } from '../views/HomeView'
 import { RoomView } from '../views/RoomView'
@@ -20,6 +22,7 @@ export function Dashboard() {
   // The hash keeps the current view across a reload, which matters on a kiosk panel that
   // refreshes itself — and gives the browser back button something sensible to do.
   const [view, setView] = useState<ViewId>(viewFromHash)
+  const { snow, setSnow } = useSnow()
 
   useEffect(() => {
     const onHashChange = () => setView(viewFromHash())
@@ -41,7 +44,7 @@ export function Dashboard() {
         <div className="app__main">
           {/* The room name lives in the room header, which also owns that room's actions —
               repeating it here would cost a line of vertical space on the panel for nothing. */}
-          <TopBar title={import.meta.env.VITE_DASHBOARD_TITLE} />
+          <TopBar title={import.meta.env.VITE_DASHBOARD_TITLE} snow={snow} onSnowChange={setSnow} />
           <OfflineBanner />
           <main className="app__content">
             <CalendarProvider>
@@ -55,6 +58,7 @@ export function Dashboard() {
             </CalendarProvider>
           </main>
         </div>
+        {snow && <Snow />}
         <AlertBanners />
       </div>
     </ActivityProvider>

@@ -5,15 +5,21 @@ import { useClock } from '../../hooks/useClock'
 import { useTheme, type ThemePreference } from '../../hooks/useTheme'
 import { Sheet } from '../common/Sheet'
 import { ConnectionStatusBadge } from './ConnectionStatusBadge'
+import { NewYearCountdown } from './NewYearCountdown'
 
 const THEME_ICONS = { auto: 'auto', light: 'sun', dark: 'moon' } as const
 const THEME_NAMES = { auto: 'Auto', light: 'Light', dark: 'Dark' } as const
 const THEME_ORDER: ThemePreference[] = ['auto', 'light', 'dark']
 
-export function TopBar({ title }: { title: string }) {
+export function TopBar({ title, snow, onSnowChange }: {
+  title: string
+  snow: boolean
+  onSnowChange: (snow: boolean) => void
+}) {
   const now = useClock()
   const { preference, setPreference, autoFollows } = useTheme()
   const [displayOpen, setDisplayOpen] = useState(false)
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
 
   return (
     <header className="topbar">
@@ -27,9 +33,12 @@ export function TopBar({ title }: { title: string }) {
           aria-label={`Display settings. Theme: ${THEME_NAMES[preference]}`}
           onClick={() => setDisplayOpen(true)}
         >
-          <time className="topbar__clock" dateTime={now.toISOString()}>
-            {formatTime(now)}
-          </time>
+          <span className="topbar__times">
+            <NewYearCountdown />
+            <time className="topbar__clock" dateTime={now.toISOString()}>
+              {formatTime(now)}
+            </time>
+          </span>
           <Icon name={THEME_ICONS[preference]} size={20} />
         </button>
         <ConnectionStatusBadge />
@@ -57,6 +66,28 @@ export function TopBar({ title }: { title: string }) {
                   <span className="choice-button__label">{THEME_NAMES[option]}</span>
                   {option === 'auto' && (
                     <span className="choice-button__caption">{autoFollows === 'sun' ? 'Dark after sunset' : 'Follows device'}</span>
+                  )}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="detail-field">
+            <span className="detail-field__label">Snow</span>
+            <div className="choice-grid choice-grid--pair" role="radiogroup" aria-label="Snow">
+              {[false, true].map((option) => (
+                <button
+                  key={String(option)}
+                  type="button"
+                  role="radio"
+                  aria-checked={snow === option}
+                  className="choice-button"
+                  data-selected={snow === option || undefined}
+                  onClick={() => onSnowChange(option)}
+                >
+                  <Icon name={option ? 'snowflake' : 'close'} size={26} />
+                  <span className="choice-button__label">{option ? 'On' : 'Off'}</span>
+                  {option && reducedMotion && (
+                    <span className="choice-button__caption">Hidden while this device reduces motion</span>
                   )}
                 </button>
               ))}

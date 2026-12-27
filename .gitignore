@@ -10,6 +10,8 @@ dist-ssr
 .env
 .env.*
 !.env.example
+!.env.deploy.example
+*.local.md
 
 # Your own rooms and entities (created from src/dashboard.config.example.ts)
 src/dashboard.config.ts

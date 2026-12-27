@@ -27,6 +27,9 @@
   --alert: 231 145 30;
   --danger: 224 72 72;
 
+  /* Snowflakes: blue-grey on the light theme, where white ones would vanish. */
+  --snow: #8fa9cc;
+
   /* Tint strengths — raised in dark mode where low-alpha fills disappear. */
   --tint-weak: 0.1;
   --tint-strong: 0.16;
@@ -66,6 +69,7 @@
     --text-secondary: #969da9;
     --border: #262b33;
     --border-strong: #363c46;
+    --snow: #ffffff;
     --tint-weak: 0.16;
     --tint-strong: 0.26;
     --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 14px rgb(0 0 0 / 0.35);
@@ -83,6 +87,7 @@
   --text-secondary: #969da9;
   --border: #262b33;
   --border-strong: #363c46;
+  --snow: #ffffff;
   --tint-weak: 0.16;
   --tint-strong: 0.26;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 14px rgb(0 0 0 / 0.35);
@@ -344,6 +349,33 @@ button {
   font-size: 1rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+
+/* Countdown to New Year, to the left of the clock — or under it on a phone, which has no room
+   for both on one line. */
+.topbar__times {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+
+.topbar__countdown {
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .topbar__times {
+    flex-direction: column-reverse;
+    align-items: flex-end;
+    gap: 1px;
+  }
+
+  .topbar__countdown {
+    font-size: 0.7rem;
+  }
 }
 
 /* Clock + theme icon, one target that opens the Display sheet. */
@@ -1741,6 +1773,17 @@ button.camera-view {
   padding: 8px 18px;
 }
 
+/* On a phone the countdown needs that padding, or it squeezes the title into an ellipsis. */
+@media (max-width: 480px) {
+  [data-touch] .topbar__meta {
+    gap: 12px;
+  }
+
+  [data-touch] .topbar__display {
+    padding: 8px;
+  }
+}
+
 [data-touch] .segmented button {
   min-height: 52px;
 }
@@ -1778,6 +1821,10 @@ button.camera-view {
   gap: 12px;
 }
 
+.choice-grid--pair {
+  grid-template-columns: repeat(2, 1fr);
+}
+
 .choice-button {
   display: flex;
   flex-direction: column;
@@ -1813,6 +1860,68 @@ button.camera-view {
   font-size: 0.72rem;
   color: var(--text-secondary);
   text-align: center;
+}
+
+/* ==========================================================================
+   Snow (Display sheet)
+   --------------------------------------------------------------------------
+   Transforms only, so it runs on the compositor. The flake falls and its ::before sways: two
+   elements because each needs its own easing and one element has a single transform to animate.
+   ========================================================================== */
+
+.snow {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  contain: strict;
+  pointer-events: none;
+}
+
+.snow__flake {
+  position: absolute;
+  top: 0;
+  width: var(--size);
+  height: var(--size);
+  animation: snow-fall var(--fall) linear var(--fall-delay) infinite;
+}
+
+.snow__flake::before {
+  content: '';
+  display: block;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--snow);
+  opacity: var(--opacity);
+  animation: snow-sway var(--sway-time) ease-in-out var(--fall-delay) infinite alternate;
+}
+
+@keyframes snow-fall {
+  from {
+    transform: translate3d(0, -10px, 0);
+  }
+
+  to {
+    transform: translate3d(0, 100vh, 0);
+  }
+}
+
+@keyframes snow-sway {
+  from {
+    transform: translate3d(calc(var(--sway) * -1), 0, 0);
+  }
+
+  to {
+    transform: translate3d(var(--sway), 0, 0);
+  }
+}
+
+/* The global reduced-motion rule shortens animations to nothing, which would make an endless one
+   strobe, so the snow goes away entirely. The Display sheet says so. */
+@media (prefers-reduced-motion: reduce) {
+  .snow {
+    display: none;
+  }
 }
 
 /* ==========================================================================
