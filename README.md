@@ -172,6 +172,15 @@ npx serve -s dist -l 8080
 Then open `http://<that-device-ip>:8080` on your phone and iPad, and bookmark it or add it to your home screen
 (Safari → Share → Add to Home Screen) for an app-like, full-screen experience.
 
+## Tests
+
+```bash
+npm test
+```
+
+This needs Node 22.13 or newer. The tests always use the example config, ignore your `.env.local` and never contact
+Home Assistant or a server, so they are safe to run on a configured copy.
+
 ## Security
 
 This dashboard is meant for a trusted home network. Don't expose it to the internet.
