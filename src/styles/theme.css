@@ -1,0 +1,2595 @@
+/* ==========================================================================
+   Simple Home Dashboard — design tokens
+   --------------------------------------------------------------------------
+   One token set, three form factors. Layout adapts via two axes:
+     - width  : phone (bottom nav) vs >=768px (left rail)
+     - height : <=720px switches to the "panel" density used by the 1024x600 Pi screen,
+                where vertical space, not horizontal, is the scarce resource.
+   ========================================================================== */
+
+:root {
+  /* Neutrals */
+  --bg: #f2f4f7;
+  --surface: #ffffff;
+  --surface-alt: #e8ebf0;
+  --surface-sunken: #dfe3ea;
+  --text: #16191f;
+  --text-secondary: #5c636e;
+  --border: #dde1e8;
+  --border-strong: #c7cdd7;
+
+  /* Brand + state tones, as RGB triples so they can be tinted with an alpha. */
+  --accent: 79 124 255;
+  --warm: 234 160 44;
+  --cool: 56 165 226;
+  --heat: 236 122 58;
+  --green: 34 176 110;
+  --alert: 231 145 30;
+  --danger: 224 72 72;
+
+  /* Tint strengths — raised in dark mode where low-alpha fills disappear. */
+  --tint-weak: 0.1;
+  --tint-strong: 0.16;
+
+  /* Shape + depth */
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 22px;
+  --r-full: 999px;
+  --shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 4px 12px rgb(16 24 40 / 0.05);
+  --shadow-lifted: 0 8px 32px rgb(16 24 40 / 0.16);
+
+  /* Density — overridden wholesale by the panel profile below. */
+  --touch: 48px;
+  --gutter: 20px;
+  --stack: 24px;
+  --tile-pad: 14px;
+  --tile-min-h: 76px;
+  --rail-size: 76px;
+  --topbar-h: 60px;
+  --hero-size: 1.6rem;
+
+  color-scheme: light dark;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #0d0f13;
+    --surface: #171a20;
+    --surface-alt: #22262e;
+    --surface-sunken: #0a0c0f;
+    --text: #f0f2f5;
+    --text-secondary: #969da9;
+    --border: #262b33;
+    --border-strong: #363c46;
+    --tint-weak: 0.16;
+    --tint-strong: 0.26;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 14px rgb(0 0 0 / 0.35);
+    --shadow-lifted: 0 10px 40px rgb(0 0 0 / 0.55);
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0d0f13;
+  --surface: #171a20;
+  --surface-alt: #22262e;
+  --surface-sunken: #0a0c0f;
+  --text: #f0f2f5;
+  --text-secondary: #969da9;
+  --border: #262b33;
+  --border-strong: #363c46;
+  --tint-weak: 0.16;
+  --tint-strong: 0.26;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 14px rgb(0 0 0 / 0.35);
+  --shadow-lifted: 0 10px 40px rgb(0 0 0 / 0.55);
+}
+
+/* Short-and-wide screens: the 1024x600 panel, and any laptop window of that shape.
+   Everything gets tighter vertically while touch targets stay full size. */
+@media (min-width: 768px) and (max-height: 720px) {
+  :root {
+    --gutter: 16px;
+    --stack: 16px;
+    --tile-pad: 12px;
+    --tile-min-h: 68px;
+    --rail-size: 72px;
+    --topbar-h: 52px;
+    --hero-size: 1.3rem;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 16px;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+/* No double-tap-to-zoom on controls, so a tap the panel registers twice is two taps, not a zoom. */
+button {
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: 2px solid rgb(var(--accent));
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ==========================================================================
+   App shell
+   ========================================================================== */
+
+.app {
+  display: flex;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.app__main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  /* min-height: 0 is load-bearing on phones. There .app is column-reverse, so this is a flex
+     item on the vertical axis and the default min-height: auto stops it shrinking below its
+     content — .app__content never scrolls, and the overflow spills off the *top* (reverse
+     direction) where .app's overflow: hidden makes it unreachable, taking the top bar with it. */
+  min-height: 0;
+}
+
+.app__content {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--gutter);
+  padding-bottom: calc(var(--gutter) + env(safe-area-inset-bottom));
+}
+
+.view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack);
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* ==========================================================================
+   Navigation — bottom bar on phones, left rail everywhere else
+   ========================================================================== */
+
+.nav {
+  flex-shrink: 0;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
+.nav__list {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.nav__list::-webkit-scrollbar {
+  display: none;
+}
+
+.nav__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 68px;
+  min-height: var(--touch);
+  padding: 8px 10px;
+  border: none;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.nav__item:hover {
+  color: var(--text);
+}
+
+.nav__item[aria-current='page'] {
+  background: rgb(var(--accent) / var(--tint-weak));
+  color: rgb(var(--accent));
+}
+
+.nav__label {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  text-align: center;
+  overflow: hidden;
+}
+
+@media (max-width: 767px) {
+  /* column-reverse puts the nav (first in the DOM, for screen readers) at the
+     bottom of the screen, where a thumb can actually reach it. */
+  .app {
+    flex-direction: column-reverse;
+  }
+
+  .nav__label {
+    -webkit-line-clamp: 1;
+    max-width: 10ch;
+  }
+}
+
+@media (min-width: 768px) {
+  .nav {
+    width: var(--rail-size);
+    border-top: none;
+    border-right: 1px solid var(--border);
+  }
+
+  .nav__list {
+    flex-direction: column;
+    height: 100%;
+    padding: 12px 8px;
+    overflow-x: visible;
+    overflow-y: auto;
+  }
+
+  .nav__item {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (min-width: 1280px) {
+  .nav {
+    width: 216px;
+  }
+
+  .nav__item {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+  }
+
+  .nav__label {
+    -webkit-line-clamp: 1;
+    font-size: 0.92rem;
+    text-align: left;
+  }
+}
+
+/* ==========================================================================
+   Top bar
+   ========================================================================== */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+  min-height: var(--topbar-h);
+  padding: 8px var(--gutter);
+  padding-top: max(8px, env(safe-area-inset-top));
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar__title {
+  /* Two lines, because the title is configurable and a phone has room for about 12 characters
+     beside the clock. Two lines at this size still fit within --topbar-h. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  overflow: hidden;
+}
+
+.topbar__meta {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.topbar__clock {
+  white-space: nowrap;
+  font-size: 1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Clock + theme icon, one target that opens the Display sheet. */
+.topbar__display {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--r-full);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.topbar__display:hover {
+  background: var(--surface-alt);
+  color: var(--text);
+}
+
+.topbar__display:active {
+  background: var(--surface-alt);
+}
+
+/* ==========================================================================
+   Connection status + offline banner
+   ========================================================================== */
+
+.connection-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-full);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.2s;
+}
+
+.connection-badge[data-holding] {
+  transform: scale(0.94);
+}
+
+.connection-badge__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.connection-badge[data-state='connected'] .connection-badge__dot {
+  background: rgb(var(--green));
+}
+
+.connection-badge[data-state='connecting'] .connection-badge__dot {
+  background: rgb(var(--alert));
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.connection-badge[data-state='disconnected'] .connection-badge__dot,
+.connection-badge[data-state='error'] .connection-badge__dot {
+  background: rgb(var(--danger));
+}
+
+/* Connected is the boring case — on a wall panel it should take up no attention at all. */
+.connection-badge[data-state='connected'] .connection-badge__label {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .connection-badge__label {
+    display: none;
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.offline-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: var(--gutter) var(--gutter) 0;
+  padding: 10px 14px;
+  border: 1px solid rgb(var(--danger) / 0.35);
+  border-radius: var(--r-md);
+  background: rgb(var(--danger) / var(--tint-weak));
+  color: var(--text);
+  font-size: 0.88rem;
+}
+
+.offline-banner > span {
+  flex: 1;
+  min-width: 200px;
+}
+
+/* ==========================================================================
+   Sections
+   ========================================================================== */
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.section__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.section__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--r-full);
+  background: var(--surface-alt);
+  font-size: 0.7rem;
+  letter-spacing: 0;
+}
+
+.empty-state {
+  margin: 0;
+  padding: 24px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--r-md);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.empty-state code {
+  font-size: 0.9em;
+}
+
+/* ==========================================================================
+   Hero (Home view header)
+   ========================================================================== */
+
+.hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.hero__greeting {
+  margin: 0;
+  font-size: var(--hero-size);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.hero__date {
+  margin: 2px 0 0;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.hero__stats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hero__stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-full);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* The condition name beside the temperature: context, not the number you're reading. */
+.hero__stat-sub {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.hero__stat[data-active] {
+  border-color: rgb(var(--warm) / 0.4);
+  background: rgb(var(--warm) / var(--tint-weak));
+  color: rgb(var(--warm));
+}
+
+/* ==========================================================================
+   Alerts — conditional, only rendered when something has actually tripped
+   ========================================================================== */
+
+.alerts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.alerts__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1px solid rgb(var(--alert) / 0.4);
+  border-radius: var(--r-md);
+  background: rgb(var(--alert) / var(--tint-weak));
+  color: rgb(var(--alert));
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+/* Three weights, and the gap between them is the point: something is broken (red), something
+   has tripped (amber, the default above), something is merely worth knowing (quiet). */
+.alerts__item[data-severity='error'] {
+  border-color: rgb(var(--danger) / 0.4);
+  background: rgb(var(--danger) / var(--tint-weak));
+  color: rgb(var(--danger));
+}
+
+.alerts__item[data-severity='info'] {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+}
+
+.alerts__detail {
+  margin-left: 8px;
+  opacity: 0.75;
+  font-weight: 500;
+}
+
+/* ==========================================================================
+   Grids
+   ========================================================================== */
+
+.tile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 268px), 1fr));
+  align-items: start;
+  gap: 12px;
+}
+
+.tile-grid > [data-span='full'] {
+  grid-column: 1 / -1;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+  gap: 10px;
+}
+
+.scene-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 176px), 1fr));
+  gap: 10px;
+}
+
+/* Scenes are grouped by the room that owns them. The section heading above already says
+   "Scenes", so these sit a level down: sentence case and lighter, not another shouted label. */
+.scene-group + .scene-group {
+  margin-top: 16px;
+}
+
+.scene-group__title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 9px;
+  font-size: 0.82rem;
+  font-weight: 650;
+  color: var(--text-secondary);
+}
+
+.room-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 268px), 1fr));
+  gap: 12px;
+}
+
+@media (min-width: 768px) and (max-height: 720px) {
+  /* Three dense columns fill the 1024px width without shrinking touch targets. */
+  .tile-grid,
+  .room-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 292px), 1fr));
+  }
+}
+
+/* ==========================================================================
+   Entity tile — the primitive used by ~80% of the dashboard
+   ========================================================================== */
+
+.tile {
+  --tone: var(--neutral-tone, 120 130 145);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: var(--tile-min-h);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  transition: border-color 0.18s, background 0.18s, transform 0.12s;
+  /* A held finger opens settings (useLongPress); without these it also selects the tile's text
+     or raises the callout menu. */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Press-and-hold feedback: the tile sinks while the hold is counting, so it's clear something is
+   about to happen and lifting early is safe. */
+.tile[data-holding] {
+  transform: scale(0.97);
+  transition: transform 0.45s ease-out; /* LONG_PRESS_MS */
+}
+
+.tile[data-accent='warm'] {
+  --tone: var(--warm);
+}
+.tile[data-accent='cool'] {
+  --tone: var(--cool);
+}
+.tile[data-accent='heat'] {
+  --tone: var(--heat);
+}
+.tile[data-accent='green'] {
+  --tone: var(--green);
+}
+.tile[data-accent='alert'] {
+  --tone: var(--alert);
+}
+
+.tile[data-active] {
+  border-color: rgb(var(--tone) / 0.45);
+  background: rgb(var(--tone) / var(--tint-weak));
+}
+
+.tile[data-unavailable] {
+  opacity: 0.55;
+}
+
+.tile[data-pending] {
+  animation: tile-pending 0.9s ease-in-out infinite;
+}
+
+@keyframes tile-pending {
+  50% {
+    opacity: 0.72;
+  }
+}
+
+/* Level fill: brightness / cover position / volume, shown as a band across the tile so the
+   value is legible from across the room without reading the number. The band is full width and
+   slid left by the unfilled share (--fill is set inline), so a change animates on the compositor;
+   animating width relaid and repainted it every frame, which stuttered on the PF1007L's Mali-400. */
+.tile__fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to right,
+    rgb(var(--tone) / var(--tint-strong)),
+    rgb(var(--tone) / var(--tint-strong)) calc(100% - 44px),
+    rgb(var(--tone) / 0)
+  );
+  transform: translateX(calc(var(--fill, 0%) - 100%));
+  transition: transform 0.2s ease-out;
+  pointer-events: none;
+}
+
+.tile__row {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+}
+
+.tile__primary {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+  min-height: var(--touch);
+  padding: var(--tile-pad);
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tile__primary:disabled {
+  cursor: default;
+}
+
+div.tile__primary {
+  cursor: default;
+}
+
+.tile__primary:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.tile__puck {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: var(--surface-alt);
+  color: var(--text-secondary);
+  transition: background 0.18s, color 0.18s;
+}
+
+.tile[data-active] .tile__puck {
+  background: rgb(var(--tone));
+  color: #fff;
+  box-shadow: 0 0 0 4px rgb(var(--tone) / 0.16);
+}
+
+.tile__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.tile__name {
+  font-weight: 650;
+  font-size: 0.97rem;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tile__state {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tile[data-active] .tile__state {
+  color: rgb(var(--tone));
+  font-weight: 600;
+}
+
+/* Chevron inside a header that opens the sheet itself (thermostat, vacuum, cover): a cue, not a
+   separate target. */
+.tile__chevron {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-left: auto;
+  color: var(--text-secondary);
+}
+
+/* A separate target so "open the settings" can never be mistaken for "toggle the light". The
+   pill draws it as a button, so it's obvious where to aim. */
+.tile__detail {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: var(--detail-w, var(--touch));
+  border: none;
+  border-left: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.tile__detail-pill {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-sm);
+  background: var(--surface-alt);
+  transition: background 0.15s, color 0.15s;
+}
+
+.tile__detail:hover .tile__detail-pill,
+.tile__detail:active .tile__detail-pill {
+  background: var(--surface-sunken);
+  color: var(--text);
+}
+
+.tile__controls {
+  position: relative;
+  padding: 0 var(--tile-pad) var(--tile-pad);
+}
+
+/* Camera event picture, under the tile header. 16:9 regardless of the source size, so a tile
+   doesn't change height when a camera sends a differently shaped picture. */
+.camera-view {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  padding: 0;
+  border: none;
+  border-radius: var(--r-sm);
+  background: var(--surface-sunken);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+button.camera-view {
+  cursor: zoom-in;
+}
+
+.camera-view--empty,
+.camera-view__fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.camera-view--large {
+  border-radius: var(--r-md);
+}
+
+.camera-view__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.camera-view--large .camera-view__image {
+  object-fit: contain;
+}
+
+.tile--skeleton {
+  pointer-events: none;
+}
+
+.skeleton {
+  display: block;
+  height: 11px;
+  border-radius: var(--r-full);
+  background: var(--surface-alt);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+.skeleton--name {
+  width: 120px;
+  margin-bottom: 7px;
+}
+
+.skeleton--state {
+  width: 64px;
+  height: 9px;
+}
+
+/* ==========================================================================
+   Stats — read-only sensor readouts, deliberately not tile-shaped
+   ========================================================================== */
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.stat[data-active] {
+  border-color: rgb(var(--alert) / 0.45);
+  background: rgb(var(--alert) / var(--tint-weak));
+}
+
+.stat__label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stat__value {
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.stat__value--text {
+  font-size: 1.15rem;
+}
+
+.stat[data-active] .stat__value {
+  color: rgb(var(--alert));
+}
+
+.stat__unit {
+  margin-left: 3px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.stat--skeleton {
+  min-height: 72px;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   Scenes
+   ========================================================================== */
+
+.scene-chip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 64px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.12s, border-color 0.2s, background 0.2s;
+}
+
+.scene-chip:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.scene-chip__icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgb(var(--accent) / var(--tint-weak));
+  color: rgb(var(--accent));
+}
+
+.scene-chip__label {
+  font-weight: 650;
+  font-size: 0.94rem;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.scene-chip[data-confirmed] {
+  border-color: rgb(var(--green) / 0.5);
+  background: rgb(var(--green) / var(--tint-weak));
+}
+
+/* A scene has no state to look at afterwards, so it says so explicitly. */
+.scene-chip__confirm {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  color: rgb(var(--green));
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.scene-chip:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.scene-chip--skeleton {
+  min-height: 64px;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   Room chips + room header
+   ========================================================================== */
+
+.room-chip {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-height: 74px;
+  padding: 13px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.12s, border-color 0.2s;
+}
+
+.room-chip:hover {
+  border-color: var(--border-strong);
+}
+
+.room-chip:active {
+  transform: scale(0.985);
+}
+
+.room-chip__icon,
+.room-header__icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--surface-alt);
+  color: var(--text-secondary);
+  transition: background 0.2s, color 0.2s;
+}
+
+.room-chip__icon[data-active],
+.room-header__icon[data-active] {
+  background: rgb(var(--warm) / var(--tint-strong));
+  color: rgb(var(--warm));
+}
+
+.room-chip__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.room-chip__name {
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.room-chip__meta {
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+}
+
+.room-chip__chevron {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+}
+
+.room-header {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  flex-wrap: wrap;
+}
+
+.room-header__title {
+  margin: 0;
+  font-size: var(--hero-size);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.room-header__actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* ==========================================================================
+   Buttons
+   ========================================================================== */
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: var(--r-full);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.icon-button:hover:not(:disabled) {
+  background: var(--surface-alt);
+  color: var(--text);
+}
+
+.icon-button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.icon-button--primary {
+  width: 52px;
+  height: 52px;
+  background: rgb(var(--accent));
+  color: #fff;
+}
+
+.icon-button--primary:hover:not(:disabled) {
+  background: rgb(var(--accent) / 0.88);
+  color: #fff;
+}
+
+.pill-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: var(--touch);
+  padding: 10px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-full);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.pill-button:hover:not(:disabled) {
+  border-color: var(--border-strong);
+}
+
+.pill-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.pill-button--compact {
+  min-height: 38px;
+  padding: 7px 13px;
+  font-size: 0.83rem;
+}
+
+.pill-button[data-selected] {
+  border-color: rgb(var(--accent) / 0.5);
+  background: rgb(var(--accent) / var(--tint-weak));
+  color: rgb(var(--accent));
+}
+
+.round-button {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface-alt);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.round-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.segmented {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--r-sm);
+  background: var(--surface-alt);
+}
+
+.segmented button {
+  flex: 1;
+  min-height: 40px;
+  padding: 8px 6px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.segmented button:hover:not(:disabled) {
+  background: var(--surface);
+}
+
+.segmented button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* ==========================================================================
+   Stepper (climate)
+   ========================================================================== */
+
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px;
+  border-radius: var(--r-sm);
+  background: var(--surface-alt);
+}
+
+.stepper__button {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+
+.stepper__button:disabled {
+  opacity: 0.35;
+  cursor: default;
+  box-shadow: none;
+}
+
+.stepper__value {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.1;
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.stepper__caption {
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+/* A target we've sent but HA hasn't echoed back yet — so a value that silently fails to
+   stick is visibly distinct from one that landed. */
+.stepper__value[data-unconfirmed],
+.detail-readout__value[data-unconfirmed] {
+  color: rgb(var(--accent));
+}
+
+.stepper__value[data-unconfirmed] .stepper__caption,
+.detail-readout__value[data-unconfirmed] .detail-readout__caption {
+  color: rgb(var(--accent));
+}
+
+/* ==========================================================================
+   Media tile
+   ========================================================================== */
+
+.media-tile {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  flex-wrap: wrap;
+  padding: var(--tile-pad);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.media-tile[data-active] {
+  border-color: rgb(var(--cool) / 0.45);
+  background: rgb(var(--cool) / var(--tint-weak));
+}
+
+.media-tile__art {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 58px;
+  height: 58px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--surface-alt);
+  color: var(--text-secondary);
+}
+
+.media-tile__art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.media-tile__text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 130px;
+  gap: 1px;
+}
+
+.media-tile__name {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.media-tile__title {
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.media-tile__artist {
+  font-size: 0.83rem;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.media-tile__transport {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+/* ==========================================================================
+   Slider
+   ========================================================================== */
+
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.slider {
+  --tone: var(--accent);
+  position: relative;
+  flex: 1;
+  height: 52px;
+  overflow: hidden;
+  border-radius: var(--r-sm);
+  background: var(--surface-alt);
+  cursor: pointer;
+  /* Without this, dragging the bar scrolls the page on a touch panel. */
+  touch-action: none;
+  user-select: none;
+}
+
+.slider[data-tone='warm'] {
+  --tone: var(--warm);
+}
+
+.slider[data-tone='cool'] {
+  --tone: var(--cool);
+}
+
+/* Colour temperature: the track itself is the scale, so the fill becomes a position
+   marker rather than a level. Warm kelvin on the left matches the numbers. */
+.slider[data-tone='temperature'] {
+  background: linear-gradient(90deg, #ff9a3c, #ffd9a8, #ffffff, #cfe2ff, #a8c8ff);
+}
+
+/* Hue: the colour wheel laid out flat, so like temperature the track is the scale and the fill
+   is only a position marker. The gradient starts and ends on red so the wrap at 360 has no seam. */
+.slider[data-tone='hue'] {
+  background: linear-gradient(
+    90deg,
+    hsl(0 85% 55%),
+    hsl(60 85% 55%),
+    hsl(120 85% 55%),
+    hsl(180 85% 55%),
+    hsl(240 85% 55%),
+    hsl(300 85% 55%),
+    hsl(360 85% 55%)
+  );
+}
+
+/* Saturation runs from a washed-out version of the chosen hue to the full-strength one. --hue is
+   set on the field wrapping this slider, so the track restains as the hue above it is dragged. */
+.slider[data-tone='saturation'] {
+  background: linear-gradient(90deg, hsl(var(--hue, 0) 10% 70%), hsl(var(--hue, 0) 90% 52%));
+}
+
+.slider[data-tone='temperature'] .slider__fill,
+.slider[data-tone='hue'] .slider__fill,
+.slider[data-tone='saturation'] .slider__fill {
+  background: transparent;
+  border-right: 4px solid rgb(20 22 28 / 0.85);
+  /* Keep the 4px marker in view at the bottom of the range. */
+  transform: translateX(max(calc(var(--fill, 0%) - 100%), calc(4px - 100%)));
+}
+
+/* Full width and slid by --fill (set inline), like .tile__fill, so dragging stays on the compositor. */
+.slider__fill {
+  position: absolute;
+  inset: 0;
+  background: rgb(var(--tone) / 0.85);
+  transform: translateX(calc(var(--fill, 0%) - 100%));
+  transition: transform 0.08s linear;
+}
+
+.slider[aria-disabled] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.slider__readout {
+  min-width: 5.5ch;
+  text-align: right;
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   Detail sheet
+   ========================================================================== */
+
+.sheet-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+  /* No backdrop-filter: a full-screen blur is redone every frame on the PF1007L's Mali-400 and made
+     the sheet stutter. A slightly darker scrim does the same job of pushing the page back. */
+  background: rgb(8 10 14 / 0.62);
+  animation: fade-in 0.15s ease-out;
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: 88vh;
+  max-height: 88svh;
+  padding: 10px 20px calc(24px + env(safe-area-inset-bottom));
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  background: var(--surface);
+  box-shadow: var(--shadow-lifted);
+  animation: slide-up 0.2s ease-out;
+}
+
+.sheet__grabber {
+  width: 40px;
+  height: 4px;
+  margin: 0 auto 8px;
+  border-radius: var(--r-full);
+  background: var(--border-strong);
+}
+
+.sheet__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+}
+
+.sheet__title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.sheet__subtitle {
+  margin: 2px 0 0;
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+}
+
+.sheet__body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  overflow-y: auto;
+  padding-top: 4px;
+}
+
+@media (min-width: 768px) {
+  .sheet-overlay {
+    align-items: center;
+    padding: 24px;
+  }
+
+  .sheet {
+    max-width: 460px;
+    max-height: min(680px, 88vh);
+    max-height: min(680px, 88svh);
+    padding: 18px 22px 22px;
+    border-radius: var(--r-lg);
+    animation: pop-in 0.16s ease-out;
+  }
+
+  .sheet__grabber {
+    display: none;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes slide-up {
+  from {
+    transform: translateY(14px);
+  }
+}
+
+@keyframes pop-in {
+  from {
+    transform: scale(0.97);
+    opacity: 0;
+  }
+}
+
+.detail-field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.detail-field__label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.detail-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.detail-actions--wrap {
+  flex-wrap: wrap;
+}
+
+.detail-actions .pill-button {
+  flex: 1;
+}
+
+.detail-actions--wrap .pill-button {
+  flex: 0 1 auto;
+}
+
+.detail-readout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px;
+  border-radius: var(--r-md);
+  background: var(--surface-alt);
+}
+
+.detail-readout__value {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 2.6rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+
+.detail-readout__caption {
+  margin-top: 6px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.detail-note {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-alt);
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.detail-artwork img {
+  display: block;
+  width: 100%;
+  max-height: 200px;
+  object-fit: contain;
+  border-radius: var(--r-md);
+}
+
+/* ==========================================================================
+   Touch mode — nothing smaller than a fingertip
+   --------------------------------------------------------------------------
+   Keyed off data-touch (see design/touchMode.ts) rather than `pointer: coarse`, which the panels'
+   browsers don't reliably report. Sized for the PF1007L frame, whose panel registers taps well
+   off where the finger lands: 56px is the floor, and neighbouring targets keep 12px apart.
+   ========================================================================== */
+
+:root[data-touch] {
+  --touch: 56px;
+  --detail-w: 76px;
+}
+
+[data-touch] .icon-button {
+  width: 56px;
+  height: 56px;
+}
+
+/* Compact variants are fine under a mouse but must still clear 48px under a finger. */
+[data-touch] .pill-button--compact {
+  min-height: 48px;
+}
+
+[data-touch] .detail-actions {
+  gap: 12px;
+}
+
+[data-touch] .connection-badge {
+  min-width: 48px;
+  min-height: 48px;
+}
+
+[data-touch] .topbar__meta {
+  gap: 16px;
+}
+
+[data-touch] .topbar__display {
+  min-height: 52px;
+  padding: 8px 18px;
+}
+
+[data-touch] .segmented button {
+  min-height: 52px;
+}
+
+[data-touch] .slider {
+  height: 58px;
+}
+
+[data-touch] .stepper {
+  padding: 6px;
+}
+
+[data-touch] .stepper__button {
+  width: 56px;
+  height: 56px;
+}
+
+[data-touch] .tile__detail-pill {
+  width: 48px;
+  height: 48px;
+}
+
+[data-touch] .round-button {
+  width: 68px;
+  height: 68px;
+}
+
+/* ==========================================================================
+   Choice grid — a few large, mutually exclusive options (theme picker)
+   ========================================================================== */
+
+.choice-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.choice-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 96px;
+  padding: 12px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.choice-button:hover:not([data-selected]) {
+  border-color: var(--border-strong);
+}
+
+.choice-button[data-selected] {
+  border-color: rgb(var(--accent) / 0.6);
+  background: rgb(var(--accent) / var(--tint-weak));
+  color: rgb(var(--accent));
+}
+
+.choice-button__label {
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+
+.choice-button__caption {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+/* ==========================================================================
+   Touch check (?touchdebug)
+   ========================================================================== */
+
+.touch-debug {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgb(8 10 14 / 0.88);
+  color: #f0f2f5;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.touch-debug__target {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border: 2px solid rgb(var(--accent));
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.touch-debug__target::before,
+.touch-debug__target::after {
+  content: '';
+  position: absolute;
+  background: rgb(var(--accent));
+}
+
+.touch-debug__target::before {
+  left: 50%;
+  top: -10px;
+  bottom: -10px;
+  width: 2px;
+  margin-left: -1px;
+}
+
+.touch-debug__target::after {
+  top: 50%;
+  left: -10px;
+  right: -10px;
+  height: 2px;
+  margin-top: -1px;
+}
+
+.touch-debug__dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: rgb(var(--danger));
+  pointer-events: none;
+}
+
+.touch-debug__panel {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: min(360px, calc(100% - 32px));
+  margin-top: 60px;
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  background: #171a20;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+  transform: translateX(-50%);
+}
+
+.touch-debug__actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.touch-debug__actions .pill-button {
+  flex: 1;
+  border-color: #363c46;
+  background: #22262e;
+  color: #f0f2f5;
+}
+
+/* ==========================================================================
+   Calendar — agenda, not a month grid
+   --------------------------------------------------------------------------
+   One markup shape for every screen: the day cards are a plain auto-fill grid, so they run
+   three-up across the 1024px panel, four-up on a desktop, and collapse to a single column on
+   a phone without a breakpoint of their own.
+   ========================================================================== */
+
+.agenda-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  align-items: start;
+  gap: 12px;
+}
+
+.day-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.day-card[data-today] {
+  border-color: rgb(var(--accent) / 0.45);
+  background: rgb(var(--accent) / var(--tint-weak));
+}
+
+.day-card__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.day-card__label {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.day-card[data-today] .day-card__label {
+  color: rgb(var(--accent));
+}
+
+.day-card__date {
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.day-card__empty {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.day-card__events {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.day-card--skeleton {
+  min-height: 140px;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+/* Event row ---------------------------------------------------------------- */
+
+.event {
+  --tone: var(--accent);
+  display: grid;
+  grid-template-columns: 4.9rem 1fr auto;
+  align-items: baseline;
+  gap: 8px;
+  padding: 7px 9px;
+  border-left: 3px solid rgb(var(--tone));
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  background: var(--surface-alt);
+}
+
+.event[data-tone='green'] {
+  --tone: var(--green);
+}
+.event[data-tone='cool'] {
+  --tone: var(--cool);
+}
+.event[data-tone='warm'] {
+  --tone: var(--warm);
+}
+.event[data-tone='heat'] {
+  --tone: var(--heat);
+}
+
+.event[data-live] {
+  background: rgb(var(--tone) / var(--tint-strong));
+}
+
+/* Only the full agenda shows events that have already finished; they stay legible but recede. */
+.event[data-done] {
+  opacity: 0.5;
+}
+
+.event__time {
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+}
+
+.event[data-live] .event__time {
+  color: rgb(var(--tone));
+}
+
+.event__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.event__summary {
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.event__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}
+
+.event__meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.event__now {
+  padding: 2px 8px;
+  border-radius: var(--r-full);
+  background: rgb(var(--tone));
+  color: #fff;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Home view strip ---------------------------------------------------------- */
+
+.section__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: none;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: rgb(var(--accent));
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.section__action:hover {
+  background: rgb(var(--accent) / var(--tint-weak));
+}
+
+.upnext {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.upnext__row {
+  --tone: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-left: 3px solid rgb(var(--tone));
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.upnext__row[data-tone='green'] {
+  --tone: var(--green);
+}
+.upnext__row[data-tone='cool'] {
+  --tone: var(--cool);
+}
+.upnext__row[data-tone='warm'] {
+  --tone: var(--warm);
+}
+.upnext__row[data-tone='heat'] {
+  --tone: var(--heat);
+}
+
+.upnext__row[data-live] {
+  border-color: rgb(var(--tone) / 0.5);
+  background: rgb(var(--tone) / var(--tint-weak));
+}
+
+/* Holds the section's space while the agenda loads, so the buttons below don't move. */
+.upnext__row--skeleton {
+  border-left-color: var(--border);
+}
+
+.upnext__row--skeleton .skeleton {
+  margin-bottom: 0;
+}
+
+.upnext__more--skeleton {
+  visibility: hidden;
+}
+
+.upnext__time {
+  flex-shrink: 0;
+  min-width: 5.4rem;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.upnext__row[data-live] .upnext__time {
+  color: rgb(var(--tone));
+}
+
+.upnext__summary {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.upnext__calendar {
+  flex-shrink: 0;
+  max-width: 9rem;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.upnext__more {
+  display: flex;
+}
+
+.upnext-empty {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  /* The same as .upnext__row, so an empty agenda takes the space of one event. */
+  min-height: 52px;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+}
+
+/* Phones: the calendar name is the first thing to go, then the time column narrows. */
+@media (max-width: 520px) {
+  .upnext__calendar {
+    display: none;
+  }
+
+  .upnext__time {
+    min-width: 4.8rem;
+    font-size: 0.78rem;
+  }
+
+  .event {
+    grid-template-columns: 4.4rem 1fr auto;
+    gap: 6px;
+  }
+}
+
+/* ==========================================================================
+   Toasts — the only place a failed service call can announce itself
+   ========================================================================== */
+
+.toaster {
+  position: fixed;
+  z-index: 60;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 8px;
+  width: min(520px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 10px 12px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-lifted);
+  color: var(--text);
+  font-size: 0.9rem;
+  line-height: 1.35;
+  pointer-events: auto;
+  animation: toast-in 0.18s ease-out;
+}
+
+.toast[data-tone='error'] {
+  border-color: rgb(var(--danger) / 0.45);
+  background: rgb(var(--danger) / var(--tint-weak));
+}
+
+.toast[data-tone='error'] > svg {
+  color: rgb(var(--danger));
+  flex-shrink: 0;
+}
+
+.toast__message {
+  flex: 1;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* On a phone the bottom tab bar owns the bottom edge, so toasts sit above it. */
+@media (max-width: 767px) {
+  .toaster {
+    bottom: calc(86px + env(safe-area-inset-bottom));
+  }
+}
+
+/* ==========================================================================
+   Alert banners and Activity
+   ========================================================================== */
+
+/* Top-centre, under the top bar: the first place the eye lands, and clear of the bottom
+   corner the error toasts use. */
+.alert-banners {
+  position: fixed;
+  z-index: 55;
+  left: 50%;
+  top: calc(var(--topbar-h) + 10px + env(safe-area-inset-top));
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(520px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.alert-banner {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 8px 8px 10px;
+  border: 1px solid rgb(var(--alert) / 0.55);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-lifted);
+  pointer-events: auto;
+  animation: alert-in 0.22s ease-out;
+}
+
+.alert-banner__body {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: var(--touch);
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.alert-banner__icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+  background: rgb(var(--alert) / var(--tint-strong));
+  color: rgb(var(--alert));
+}
+
+.alert-banner__thumb {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 96px;
+  height: 54px;
+  overflow: hidden;
+  border-radius: var(--r-sm);
+  background: var(--surface-sunken);
+  color: var(--text-secondary);
+}
+
+.alert-banner__thumb .camera-view__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.alert-banner__thumb .camera-view__fallback span {
+  display: none;
+}
+
+.alert-banner__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.alert-banner__title {
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.alert-banner__detail {
+  color: rgb(var(--alert));
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+
+@keyframes alert-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+.activity {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.activity__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.activity__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 8px 14px;
+}
+
+.activity__row + .activity__row {
+  border-top: 1px solid var(--border);
+}
+
+.activity__icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--surface-alt);
+  color: var(--text-secondary);
+}
+
+.activity__thumb {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 72px;
+  height: 40px;
+  overflow: hidden;
+  padding: 0;
+  border: none;
+  border-radius: var(--r-sm);
+  background: var(--surface-sunken);
+  color: var(--text-secondary);
+  cursor: zoom-in;
+}
+
+.activity__thumb .camera-view__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.activity__thumb .camera-view__fallback span {
+  display: none;
+}
+
+.activity__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.activity__title {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.activity__detail {
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.activity__time {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.activity__more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: var(--touch);
+  border: none;
+  border-top: 1px solid var(--border);
+  background: transparent;
+  color: rgb(var(--accent));
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.activity__more-icon--up {
+  transform: rotate(180deg);
+}
+
+.activity-empty {
+  margin: 0;
+  padding: 16px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--r-md);
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+/* ==========================================================================
+   Setup screen
+   ========================================================================== */
+
+.setup-screen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 20px;
+}
+
+.setup-screen__card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 440px;
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.setup-screen__card h1 {
+  margin: 0;
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+}
+
+.setup-screen__hint {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.setup-screen__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.setup-screen__field input {
+  min-height: var(--touch);
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.setup-screen__status {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.setup-screen__status--error {
+  color: rgb(var(--danger));
+}
+
+.setup-screen__status--success {
+  color: rgb(var(--green));
+}
+
+.setup-screen__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.setup-screen__actions .pill-button[type='submit'] {
+  border-color: transparent;
+  background: rgb(var(--accent));
+  color: #fff;
+}
+
+.setup-screen__actions .pill-button[type='submit']:disabled {
+  background: var(--surface-alt);
+  color: var(--text-secondary);
+}

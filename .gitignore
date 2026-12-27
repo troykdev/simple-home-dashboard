@@ -1,0 +1,26 @@
+# Dependencies
+node_modules
+
+# Build output
+dist
+dist-ssr
+
+# Local env / secrets
+*.local
+.env
+.env.*
+!.env.example
+
+# Your own rooms and entities (created from src/dashboard.config.example.ts)
+src/dashboard.config.ts
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea
